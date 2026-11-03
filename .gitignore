@@ -1,0 +1,26 @@
+# Secrets et configuration locale
+.env
+
+# Java / Maven / Gradle
+target/
+build/
+.gradle/
+*.class
+*.log
+
+# Node / React
+node_modules/
+dist/
+.vite/
+
+# Python (simulateur)
+__pycache__/
+*.pyc
+.venv/
+
+# IDE / système
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
