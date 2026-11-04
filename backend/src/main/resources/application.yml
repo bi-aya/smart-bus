@@ -1,0 +1,23 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: smartbus-backend
+
+  # Connexion à PostGIS (docker compose up -d)
+  # Le mot de passe doit être le même que POSTGRES_PASSWORD dans le fichier .env.
+  # Sinon, définir la variable d'environnement avant de lancer (voir docs/JOUR1.md).
+  datasource:
+    url: jdbc:postgresql://localhost:5432/smartbus
+    username: ${POSTGRES_USER:smartbus}
+    password: ${POSTGRES_PASSWORD:smartbus}
+
+  # Connexion à Kafka (utilisée à partir du jour 3)
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: smartbus-backend
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: latest

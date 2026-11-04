@@ -1,17 +1,22 @@
 # Frontend (React + Leaflet)
 
-## Créer le projet
-Depuis la racine du dépôt :
-  npm create vite@latest frontend-tmp -- --template react
-Puis copier le contenu de `frontend-tmp/` dans `frontend/` (fusionner avec les dossiers existants)
-et supprimer `frontend-tmp/`. Ensuite, dans `frontend/` :
-  npm install
-  npm install leaflet react-leaflet
-
-## Rôle des dossiers (src/)
-- components/ : Carte, ListeArrets, DetailArret, MarqueurBus, Alerte...
-- services/   : appels à l'API du backend (fetch) et WebSocket
-- hooks/      : logique réutilisable (géolocalisation, bus en temps réel)
+Le projet est déjà prêt : pas besoin de `npm create vite`.
 
 ## Lancer
-  npm run dev
+```bat
+cd frontend
+npm install
+npm run dev
+```
+Puis ouvrir http://localhost:5173 (le backend doit tourner sur le port 8080).
+
+## Rôle des dossiers (src/)
+- components/ : Carte (Leaflet), ListeArrets
+- services/   : appels à l'API du backend (api.js)
+- hooks/      : géolocalisation (useGeolocation.js)
+- config.js   : position de départ et rayon (à adapter à votre ville)
+
+## Utilisation
+- Cliquer sur la carte : place votre position.
+- "Utiliser ma position" : géolocalisation du navigateur.
+- Cliquer sur un arrêt (liste ou carte) : affiche son détail.

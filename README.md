@@ -14,6 +14,9 @@ docker compose ps             # tout doit être "running"
 - Kafka UI : http://localhost:8081
 - Base : `docker exec -it smartbus-postgis psql -U smartbus -d smartbus`
 
+## Démarrage du projet
+Suivre `docs/JOUR1.md` (socle du jour 1, étape par étape).
+
 ## Structure
 Voir `docs/STRUCTURE.md` (rôle de chaque dossier, contrat d'API, workflow Git, par quoi commencer).
 
