@@ -1,19 +1,100 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Carte from './components/Carte'
-import ListeArrets from './components/ListeArrets'
-import { fetchArretsProches } from './services/api'
+import Alertes from './components/Alertes'
+import { ListeArrets, ListeBus, ListeSuivis, DetailArret } from './components/Vues'
+import {
+  fetchArretsProches,
+  fetchArretDetail,
+  fetchItineraire,
+  fetchLignes,
+  fetchSuivis,
+  suivreArret,
+  arreterSuivi,
+} from './services/api'
+import { getSessionId } from './services/session'
 import { useGeolocation } from './hooks/useGeolocation'
-import { DEFAULT_POSITION, DEFAULT_RADIUS } from './config'
+import { useTempsReel } from './hooks/useTempsReel'
+import { VILLES, DEFAULT_RADIUS } from './config'
+import { distanceM } from './geo'
 
 export default function App() {
-  const [position, setPosition] = useState(DEFAULT_POSITION)
+  const [sessionId] = useState(getSessionId)
+  const [position, setPosition] = useState({ lat: VILLES[0].lat, lon: VILLES[0].lon })
   const [rayon, setRayon] = useState(DEFAULT_RADIUS)
   const [arrets, setArrets] = useState([])
+  const [lignes, setLignes] = useState([])
   const [arretChoisi, setArretChoisi] = useState(null)
+  const [detail, setDetail] = useState(null)
+  const [itineraire, setItineraire] = useState(null)
+  const [suivis, setSuivis] = useState([])
+  const [suivisDetail, setSuivisDetail] = useState([])
+  const [seuil, setSeuil] = useState(500)
+  const [onglet, setOnglet] = useState('arrets')
+  const [recherche, setRecherche] = useState('')
+  const [cible, setCible] = useState(null)
   const [erreur, setErreur] = useState(null)
-  const { localiser, erreurGeo } = useGeolocation(setPosition)
+  const { bus, alertes, fermerAlerte, connecte } = useTempsReel(sessionId)
+  const { localiser, erreurGeo } = useGeolocation((p) => {
+    setPosition(p)
+    aller(p, 15)
+  })
 
-  // À chaque changement de position ou de rayon : on redemande les arrêts au backend.
+  function aller(p, zoom = 14) {
+    setCible({ lat: p.lat, lon: p.lon, zoom, cle: Date.now() })
+  }
+
+  function choisirVille(ville) {
+    setPosition({ lat: ville.lat, lon: ville.lon })
+    setArretChoisi(null)
+    setOnglet('arrets')
+    aller(ville, 14)
+  }
+
+  function choisirArret(a) {
+    setArretChoisi(a)
+    setOnglet('arrets')
+    aller(a, 16)
+  }
+
+  // Ouvrir un arrêt à partir de son identifiant (onglet Suivis)
+  function ouvrirArretParId(id) {
+    fetchArretDetail(id)
+      .then((d) =>
+        choisirArret({
+          id: d.id,
+          nom: d.nom,
+          lat: d.lat,
+          lon: d.lon,
+          lignes: d.lignes,
+          distanceM: distanceM(position.lat, position.lon, d.lat, d.lon),
+        }),
+      )
+      .catch((e) => setErreur(e.message))
+  }
+
+  // Lignes (tracés) : chargées une seule fois
+  useEffect(() => {
+    fetchLignes().then(setLignes).catch(() => {})
+  }, [])
+
+  // Arrêts suivis par cette session
+  useEffect(() => {
+    fetchSuivis(sessionId).then(setSuivis).catch(() => {})
+  }, [sessionId])
+
+  useEffect(() => {
+    let annule = false
+    Promise.all(suivis.map((id) => fetchArretDetail(id)))
+      .then((d) => {
+        if (!annule) setSuivisDetail(d)
+      })
+      .catch(() => {})
+    return () => {
+      annule = true
+    }
+  }, [suivis])
+
+  // Arrêts proches : redemandés à chaque changement de position ou de rayon
   useEffect(() => {
     let annule = false
     fetchArretsProches(position.lat, position.lon, rayon)
@@ -31,39 +112,137 @@ export default function App() {
     }
   }, [position, rayon])
 
+  // Arrêt choisi : détail (lignes) et itinéraire à pied
+  useEffect(() => {
+    if (!arretChoisi) {
+      setDetail(null)
+      setItineraire(null)
+      return
+    }
+    let annule = false
+    fetchArretDetail(arretChoisi.id)
+      .then((d) => {
+        if (!annule) setDetail(d)
+      })
+      .catch(() => {})
+    fetchItineraire(position.lat, position.lon, arretChoisi.id)
+      .then((i) => {
+        if (!annule) setItineraire(i)
+      })
+      .catch(() => {
+        if (!annule) setItineraire(null)
+      })
+    return () => {
+      annule = true
+    }
+  }, [arretChoisi?.id, position])
+
+  // Version à jour de l'arrêt choisi (distance recalculée quand la position change)
+  const arretCourant = useMemo(() => {
+    if (!arretChoisi) return null
+    const maj = arrets.find((a) => a.id === arretChoisi.id)
+    if (maj) return maj
+    return { ...arretChoisi, distanceM: distanceM(position.lat, position.lon, arretChoisi.lat, arretChoisi.lon) }
+  }, [arretChoisi, arrets, position])
+
+  const arretsFiltres = useMemo(() => {
+    const q = recherche.trim().toLowerCase()
+    return q ? arrets.filter((a) => a.nom.toLowerCase().includes(q)) : arrets
+  }, [arrets, recherche])
+
+  const arretSuivi = arretCourant && suivis.includes(arretCourant.id)
+
+  async function basculerSuivi() {
+    try {
+      if (arretSuivi) {
+        await arreterSuivi(sessionId, arretCourant.id)
+        setSuivis((s) => s.filter((id) => id !== arretCourant.id))
+      } else {
+        await suivreArret(sessionId, arretCourant.id, seuil)
+        setSuivis((s) => [...s, arretCourant.id])
+      }
+      setErreur(null)
+    } catch (e) {
+      setErreur(e.message)
+    }
+  }
+
+  async function arreterDepuisListe(id) {
+    try {
+      await arreterSuivi(sessionId, id)
+      setSuivis((s) => s.filter((x) => x !== id))
+    } catch (e) {
+      setErreur(e.message)
+    }
+  }
+
   return (
     <div className="app">
+      <Alertes alertes={alertes} onFermer={fermerAlerte} />
+
       <aside className="panneau">
-        <h1>Smart Bus</h1>
-
-        <div className="controles">
-          <button onClick={localiser}>Utiliser ma position</button>
-          <label>
-            Rayon :
-            <select value={rayon} onChange={(e) => setRayon(Number(e.target.value))}>
-              <option value={200}>200 m</option>
-              <option value={500}>500 m</option>
-              <option value={1000}>1 km</option>
-              <option value={2000}>2 km</option>
-            </select>
-          </label>
-        </div>
-        <p className="aide">Astuce : cliquez sur la carte pour placer votre position.</p>
-
-        {erreurGeo && <p className="erreur">Géolocalisation : {erreurGeo}</p>}
-        {erreur && <p className="erreur">{erreur}. Le backend est-il lancé ?</p>}
-
-        <h2>Arrêts proches ({arrets.length})</h2>
-        <ListeArrets arrets={arrets} arretChoisi={arretChoisi} onChoisir={setArretChoisi} />
-
-        {arretChoisi && (
-          <div className="detail">
-            <h2>Arrêt sélectionné</h2>
-            <p><strong>{arretChoisi.nom}</strong></p>
-            <p>À {Math.round(arretChoisi.distanceM)} m de vous</p>
-            <p className="aide">Itinéraire, bus et notifications : jours suivants.</p>
+        <header className="entete">
+          <div className="logo">
+            <span>🚌 Smart Bus</span>
+            <span className={`pastille ${connecte ? 'ok' : 'ko'}`} title={connecte ? 'Temps réel connecté' : 'Temps réel déconnecté'}>
+              {connecte ? 'en direct' : 'hors ligne'}
+            </span>
           </div>
-        )}
+          <div className="villes">
+            {VILLES.map((v) => (
+              <button key={v.id} className="ville" onClick={() => choisirVille(v)}>
+                {v.nom}
+              </button>
+            ))}
+          </div>
+        </header>
+
+        <nav className="onglets">
+          <button className={onglet === 'arrets' ? 'actif' : ''} onClick={() => setOnglet('arrets')}>
+            Arrêts
+          </button>
+          <button className={onglet === 'bus' ? 'actif' : ''} onClick={() => setOnglet('bus')}>
+            Bus <span className="compteur">{bus.length}</span>
+          </button>
+          <button className={onglet === 'suivis' ? 'actif' : ''} onClick={() => setOnglet('suivis')}>
+            Suivis <span className="compteur">{suivis.length}</span>
+          </button>
+        </nav>
+
+        <div className="contenu">
+          {erreurGeo && <p className="erreur">Géolocalisation : {erreurGeo}</p>}
+          {erreur && <p className="erreur">{erreur}. Le backend est-il lancé ?</p>}
+
+          {onglet === 'arrets' && !arretCourant && (
+            <ListeArrets
+              arrets={arretsFiltres}
+              total={arrets.length}
+              recherche={recherche}
+              onRecherche={setRecherche}
+              rayon={rayon}
+              onRayon={setRayon}
+              suivis={suivis}
+              onChoisir={choisirArret}
+            />
+          )}
+          {onglet === 'arrets' && arretCourant && (
+            <DetailArret
+              arret={arretCourant}
+              detail={detail}
+              itineraire={itineraire}
+              bus={bus}
+              suivi={arretSuivi}
+              seuil={seuil}
+              onSeuil={setSeuil}
+              onBasculer={basculerSuivi}
+              onRetour={() => setArretChoisi(null)}
+            />
+          )}
+          {onglet === 'bus' && <ListeBus bus={bus} onChoisir={(b) => aller(b, 16)} />}
+          {onglet === 'suivis' && (
+            <ListeSuivis suivis={suivisDetail} onOuvrir={ouvrirArretParId} onArreter={arreterDepuisListe} />
+          )}
+        </div>
       </aside>
 
       <main className="zone-carte">
@@ -71,9 +250,19 @@ export default function App() {
           position={position}
           rayon={rayon}
           arrets={arrets}
+          arretChoisi={arretCourant}
+          bus={bus}
+          lignes={lignes}
+          itineraire={itineraire}
+          cible={cible}
           onChoisirPosition={setPosition}
-          onChoisirArret={setArretChoisi}
+          onChoisirArret={choisirArret}
+          onChoisirBus={(b) => aller(b, 16)}
         />
+        <div className="outils">
+          <button className="outil" onClick={localiser}>📍 Ma position</button>
+        </div>
+        <div className="astuce">Cliquez sur la carte pour placer votre position</div>
       </main>
     </div>
   )

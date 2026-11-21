@@ -15,7 +15,7 @@ docker compose ps             # tout doit être "running"
 - Base : `docker exec -it smartbus-postgis psql -U smartbus -d smartbus`
 
 ## Démarrage du projet
-Suivre `docs/JOUR1.md` (socle du jour 1, étape par étape).
+Voir `docs/ETAT_DU_PROJET.md` (état, mise en place complète, reste à faire), puis `docs/JOUR1.md`, `docs/PARTIE2.md`, `docs/PARTIE3.md` et `docs/PARTIE4.md` (interface et données).
 
 ## Structure
 Voir `docs/STRUCTURE.md` (rôle de chaque dossier, contrat d'API, workflow Git, par quoi commencer).
