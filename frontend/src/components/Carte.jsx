@@ -1,24 +1,47 @@
-import { MapContainer, TileLayer, Marker, Popup, Circle, CircleMarker, useMap, useMapEvents } from 'react-leaflet'
+import { useEffect } from 'react'
+import { MapContainer, TileLayer, Marker, Tooltip, Circle, Polyline, useMap, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
-import markerIcon from 'leaflet/dist/images/marker-icon.png'
-import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
-import markerShadow from 'leaflet/dist/images/marker-shadow.png'
+import { couleurLigne } from '../couleurs'
 
-// Correction connue : avec Vite, les icônes par défaut de Leaflet ne s'affichent pas sans ceci.
-L.Icon.Default.mergeOptions({
-  iconUrl: markerIcon,
-  iconRetinaUrl: markerIcon2x,
-  shadowUrl: markerShadow,
+const nettoyer = (t) => String(t).replace(/[^\w-]/g, '')
+
+function iconeArret(arret, choisi) {
+  const couleur = arret.lignes && arret.lignes.length ? couleurLigne(arret.lignes[0]) : '#6b7280'
+  const t = choisi ? 26 : 16
+  return L.divIcon({
+    className: 'pt-vide',
+    html: `<span class="pt-arret ${choisi ? 'choisi' : ''}" style="background:${couleur}"></span>`,
+    iconSize: [t, t],
+    iconAnchor: [t / 2, t / 2],
+  })
+}
+
+function iconeBus(bus) {
+  return L.divIcon({
+    className: 'pt-vide',
+    html: `<span class="pt-bus ${bus.fraicheur}" style="background:${couleurLigne(bus.ligne)}">🚌 ${nettoyer(bus.ligne)}</span>`,
+    iconSize: [62, 26],
+    iconAnchor: [31, 13],
+  })
+}
+
+const iconeUtilisateur = L.divIcon({
+  className: 'pt-vide',
+  html: '<span class="pt-user"></span>',
+  iconSize: [20, 20],
+  iconAnchor: [10, 10],
 })
 
-// Recentre la carte quand la position change.
-function Recentrer({ position }) {
+// Déplace la carte (avec une petite animation) quand "cible" change.
+function Cible({ cible }) {
   const map = useMap()
-  map.setView([position.lat, position.lon], map.getZoom())
+  useEffect(() => {
+    if (cible) map.flyTo([cible.lat, cible.lon], cible.zoom ?? map.getZoom(), { duration: 0.8 })
+  }, [cible, map])
   return null
 }
 
-// Un clic sur la carte définit la nouvelle position de l'utilisateur.
+// Un clic sur la carte définit la position de l'utilisateur.
 function ClicCarte({ onClic }) {
   useMapEvents({
     click(e) {
@@ -28,32 +51,54 @@ function ClicCarte({ onClic }) {
   return null
 }
 
-export default function Carte({ position, rayon, arrets, onChoisirPosition, onChoisirArret }) {
+export default function Carte({
+  position, rayon, arrets, arretChoisi, bus, lignes, itineraire, cible,
+  onChoisirPosition, onChoisirArret, onChoisirBus,
+}) {
   return (
-    <MapContainer center={[position.lat, position.lon]} zoom={16} className="carte">
+    <MapContainer center={[position.lat, position.lon]} zoom={14} className="carte" zoomControl={false}>
       <TileLayer
         attribution='&copy; contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <Recentrer position={position} />
+      <Cible cible={cible} />
       <ClicCarte onClic={onChoisirPosition} />
 
-      {/* Position de l'utilisateur (point bleu) et rayon de recherche */}
-      <CircleMarker center={[position.lat, position.lon]} radius={8} pathOptions={{ color: '#1f4e79', fillOpacity: 1 }} />
-      <Circle center={[position.lat, position.lon]} radius={rayon} pathOptions={{ color: '#2e75b6', fillOpacity: 0.05 }} />
+      {/* Tracé des lignes */}
+      {lignes.map((l) => (
+        <Polyline key={l.code} positions={l.trace} pathOptions={{ color: couleurLigne(l.code), weight: 4, opacity: 0.55 }} />
+      ))}
 
-      {/* Arrêts proches */}
+      {/* Rayon de recherche et position de l'utilisateur */}
+      <Circle center={[position.lat, position.lon]} radius={rayon} pathOptions={{ color: '#2563eb', weight: 1, fillOpacity: 0.05 }} />
+      <Marker position={[position.lat, position.lon]} icon={iconeUtilisateur} interactive={false} />
+
+      {/* Itinéraire à pied vers l'arrêt choisi */}
+      {itineraire && <Polyline positions={itineraire.trace} pathOptions={{ color: '#dc2626', weight: 3, dashArray: '6 8' }} />}
+
+      {/* Arrêts */}
       {arrets.map((a) => (
         <Marker
-          key={a.id}
+          key={`arret-${a.id}`}
           position={[a.lat, a.lon]}
+          icon={iconeArret(a, arretChoisi?.id === a.id)}
           eventHandlers={{ click: () => onChoisirArret(a) }}
         >
-          <Popup>
-            <strong>{a.nom}</strong>
-            <br />
-            {Math.round(a.distanceM)} m
-          </Popup>
+          <Tooltip direction="top" offset={[0, -8]}>{a.nom}</Tooltip>
+        </Marker>
+      ))}
+
+      {/* Bus */}
+      {bus.map((b) => (
+        <Marker
+          key={`bus-${b.id}`}
+          position={[b.lat, b.lon]}
+          icon={iconeBus(b)}
+          eventHandlers={{ click: () => onChoisirBus(b) }}
+        >
+          <Tooltip direction="top" offset={[0, -12]}>
+            {b.immatriculation} · il y a {b.ageS} s
+          </Tooltip>
         </Marker>
       ))}
     </MapContainer>
