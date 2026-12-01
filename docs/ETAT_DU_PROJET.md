@@ -10,6 +10,7 @@
 | Partie 3 (jours 4 et 5) | Temps réel SSE, suivi d'arrêt, notifications avec direction et anti-doublon, itinéraire simple en ligne droite | `docs/PARTIE3.md` |
 
 | Partie 4 | Nouvelle interface (onglets, fiche d'arrêt, lignes colorées), 14 lieux, 5 lignes, 8 bus (Casablanca et Mohammedia), import OpenStreetMap optionnel | `docs/PARTIE4.md` |
+| Partie 5 | Import OSM des vraies lignes (tracés sur les rues) et arrêts fusionnés, style des boutons/onglets, alertes à disparition automatique | `docs/PARTIE5.md` |
 
 Fonctionnalités du cahier des charges : F1 (arrêts proches) fait, F2 (itinéraire) en version simple, F3 (bus en temps réel) fait, F4 (notifications) fait.
 

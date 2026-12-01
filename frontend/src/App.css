@@ -110,3 +110,85 @@ button.fermer:hover { color: #fff; }
   .astuce { display: none; }
   .logo { font-size: 18px; }
 }
+
+/* =====================================================================
+   Version 5 : boutons, onglets et en-tête redessinés
+   ===================================================================== */
+button { transition: background .15s, color .15s, box-shadow .15s, transform .1s, border-color .15s; }
+button:focus-visible, .recherche:focus-visible { outline: 3px solid rgba(37, 99, 235, .45); outline-offset: 2px; }
+button:active:not(:disabled) { transform: scale(.97); }
+.ico { font-size: 1.05em; line-height: 1; }
+
+/* En-tête en dégradé */
+.entete { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: #fff; border-bottom: 0; padding: 16px 16px 14px; }
+.logo { color: #fff; font-size: 21px; letter-spacing: .2px; }
+.pastille { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .18); color: #fff; }
+.pastille .point { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; }
+.pastille.ok .point { background: #4ade80; box-shadow: 0 0 0 0 rgba(74, 222, 128, .7); animation: clignote 1.8s infinite; }
+.pastille.ko .point { background: #f87171; }
+@keyframes clignote { 70% { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0); } 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); } }
+
+/* Choix de la ville : deux boutons, celui de la ville active est en blanc */
+.villes { display: flex; gap: 8px; margin-top: 12px; }
+.villes .ville { flex: 1; padding: 10px 10px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 12px; background: rgba(255, 255, 255, .14); color: #fff; font-weight: 600; }
+.villes .ville:hover { background: rgba(255, 255, 255, .26); }
+.villes .ville.actif { background: #fff; color: #1d4ed8; border-color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); }
+
+/* Onglets : bascule à 3 segments, l'onglet actif ressort en blanc */
+.onglets { margin: 14px 14px 0; padding: 4px; gap: 4px; border: 0; background: var(--fond); border-radius: 14px; }
+.onglets .onglet { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 6px; border: 0; border-radius: 10px; background: transparent; color: var(--gris); font-weight: 600; }
+.onglets .onglet:hover { color: var(--texte); }
+.onglets .onglet.actif { background: #fff; color: var(--primaire); box-shadow: 0 1px 5px rgba(0, 0, 0, .18); }
+.onglets .onglet .compteur { margin-left: 0; background: #e5e7eb; color: var(--texte); }
+.onglets .onglet.actif .compteur { background: var(--primaire); color: #fff; }
+
+/* Rayon, seuils : pastilles sélectionnables */
+.chips .chip { padding: 6px 14px; border: 1px solid var(--bord); border-radius: 999px; background: #fff; color: var(--texte); font-weight: 500; }
+.chips .chip:hover { border-color: var(--primaire); color: var(--primaire); }
+.chips .chip.actif { background: var(--primaire); border-color: var(--primaire); color: #fff; box-shadow: 0 2px 6px rgba(37, 99, 235, .35); }
+
+/* Interrupteur "masquer les arrêts sans ligne" */
+.interrupteur { display: flex; align-items: center; gap: 10px; margin: 12px 0 2px; font-size: 14px; color: var(--texte); cursor: pointer; user-select: none; }
+.interrupteur input { position: absolute; opacity: 0; width: 0; height: 0; }
+.curseur { position: relative; flex: none; width: 38px; height: 22px; border-radius: 999px; background: #d1d5db; transition: background .2s; }
+.curseur::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .2s; }
+.interrupteur input:checked + .curseur { background: var(--primaire); }
+.interrupteur input:checked + .curseur::after { transform: translateX(16px); }
+.interrupteur input:focus-visible + .curseur { outline: 3px solid rgba(37, 99, 235, .45); outline-offset: 2px; }
+
+/* Boutons principaux */
+button.gros { padding: 14px; border-radius: 14px; background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 4px 12px rgba(37, 99, 235, .35); }
+button.gros:hover:not(:disabled) { background: linear-gradient(135deg, #1d4ed8, #1e40af); box-shadow: 0 6px 16px rgba(37, 99, 235, .45); }
+button.gros:disabled { background: #d1d5db; box-shadow: none; }
+button.gros.secondaire { background: #fff; color: var(--danger); border: 2px solid #fecaca; box-shadow: none; }
+button.gros.secondaire:hover { background: #fef2f2; border-color: var(--danger); }
+
+/* Retour : bouton discret en forme de pastille */
+.retour { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px; background: #eff6ff; color: var(--primaire); }
+.retour:hover { background: #dbeafe; }
+
+/* Cartes de liste un peu plus aérées */
+.carte-arret { border-radius: 14px; }
+.carte-arret:hover { transform: translateY(-1px); }
+
+/* Boutons sur la carte */
+.outil { display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 999px; background: #fff; color: var(--primaire); font-weight: 700; box-shadow: 0 3px 14px rgba(0, 0, 0, .28); }
+.outil:hover { background: var(--primaire); color: #fff; }
+
+/* Alertes : bandeau coloré avec barre de temps */
+.alerte { position: relative; overflow: hidden; border-left: 5px solid #f59e0b; animation: entree .25s ease-out; }
+.alerte::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #f59e0b; transform-origin: left; animation: compte 10s linear forwards; }
+@keyframes entree { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes compte { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+@media (max-width: 800px) {
+  .entete { padding: 12px 14px 10px; }
+  .villes { margin-top: 8px; }
+}
+
+/* ---- Sans icônes : marque en texte, étiquette de suivi ---- */
+.marque { font-weight: 500; letter-spacing: .3px; }
+.marque strong { font-weight: 800; }
+.etiquette-suivi { padding: 2px 9px; border-radius: 999px; background: #dcfce7; color: var(--ok); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.pt-bus { min-width: 40px; }
+.outil { padding: 11px 18px; }

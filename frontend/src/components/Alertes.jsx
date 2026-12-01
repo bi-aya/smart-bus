@@ -8,7 +8,7 @@ export default function Alertes({ alertes, onFermer }) {
       {alertes.map((a) => (
         <div key={a.cle} className="alerte">
           <div>
-            <strong>🚌 Le bus approche de votre arrêt !</strong>
+            <strong>Le bus approche de votre arrêt !</strong>
             <br />
             {a.arretNom} · ligne {a.ligne} · à {Math.round(a.distanceM)} m
           </div>
