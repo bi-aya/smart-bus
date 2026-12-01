@@ -48,7 +48,13 @@ export function useTempsReel(sessionId) {
 
     source.addEventListener('alert', (e) => {
       const a = JSON.parse(e.data)
-      setAlertes((prec) => [{ ...a, cle: `${Date.now()}-${Math.random()}` }, ...prec].slice(0, 5))
+      const cle = `${Date.now()}-${Math.random()}`
+      // Une seule alerte par arrêt et par bus (elle remplace la précédente), 3 au maximum à l'écran.
+      setAlertes((prec) =>
+        [{ ...a, cle }, ...prec.filter((x) => !(x.arretId === a.arretId && x.busId === a.busId))].slice(0, 3),
+      )
+      // Disparition automatique au bout de 10 secondes.
+      setTimeout(() => setAlertes((prec) => prec.filter((x) => x.cle !== cle)), 10000)
     })
 
     return () => source.close()

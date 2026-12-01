@@ -6,7 +6,7 @@ const SEUILS = [300, 500, 1000, 2000]
 const libelle = (m) => (m >= 1000 ? `${m / 1000} km` : `${m} m`)
 
 /* ---------- Onglet "Arrêts" : liste ---------- */
-export function ListeArrets({ arrets, total, recherche, onRecherche, rayon, onRayon, suivis, onChoisir }) {
+export function ListeArrets({ arrets, total, recherche, onRecherche, rayon, onRayon, desservis, onDesservis, suivis, onChoisir }) {
   return (
     <div>
       <input
@@ -24,6 +24,11 @@ export function ListeArrets({ arrets, total, recherche, onRecherche, rayon, onRa
           </button>
         ))}
       </div>
+      <label className="interrupteur">
+        <input type="checkbox" checked={desservis} onChange={(e) => onDesservis(e.target.checked)} />
+        <span className="curseur" />
+        Masquer les arrêts sans ligne
+      </label>
       <p className="compte">
         {arrets.length} arrêt{arrets.length > 1 ? 's' : ''}
         {recherche ? ` sur ${total}` : ' près de votre position'}
@@ -43,11 +48,11 @@ export function ListeArrets({ arrets, total, recherche, onRecherche, rayon, onRa
             <li key={a.id} className="carte-arret" onClick={() => onChoisir(a)}>
               <div className="ligne-titre">
                 <strong>{a.nom}</strong>
-                {suivis.includes(a.id) && <span title="Suivi actif">🔔</span>}
+                {suivis.includes(a.id) && <span className="etiquette-suivi">Suivi actif</span>}
               </div>
               <div className="ligne-infos">
                 <span>{formatDistance(a.distanceM)}</span>
-                <span>🚶 {minutesMarche(a.distanceM)} min</span>
+                <span>{minutesMarche(a.distanceM)} min à pied</span>
                 <span className="badges">
                   {a.lignes.length === 0 ? <span className="gris">sans ligne</span> : a.lignes.map((c) => <BadgeLigne key={c} code={c} />)}
                 </span>
@@ -70,7 +75,7 @@ export function DetailArret({ arret, detail, itineraire, bus, suivi, seuil, onSe
 
   return (
     <div className="detail">
-      <button className="retour" onClick={onRetour}>← Retour à la liste</button>
+      <button className="retour" onClick={onRetour}>Retour à la liste</button>
       <h2>{arret.nom}</h2>
       <div className="badges">
         {lignes.length === 0 ? <span className="gris">Aucune ligne ne dessert cet arrêt</span> : lignes.map((c) => <BadgeLigne key={c} code={c} />)}
@@ -106,7 +111,7 @@ export function DetailArret({ arret, detail, itineraire, bus, suivi, seuil, onSe
 
       <h3>Être prévenu</h3>
       {suivi ? (
-        <p className="ok-txt">🔔 Suivi actif : une alerte s'affichera quand un bus approche.</p>
+        <p className="ok-txt">Suivi actif : une alerte s'affichera quand un bus approche.</p>
       ) : (
         <>
           <p className="note">M'alerter quand un bus se rapproche à moins de :</p>
@@ -120,7 +125,7 @@ export function DetailArret({ arret, detail, itineraire, bus, suivi, seuil, onSe
         </>
       )}
       <button className={`gros ${suivi ? 'secondaire' : ''}`} onClick={onBasculer} disabled={!suivi && lignes.length === 0}>
-        {suivi ? 'Ne plus suivre cet arrêt' : '🔔 Suivre cet arrêt'}
+        {suivi ? 'Ne plus suivre cet arrêt' : 'Suivre cet arrêt'}
       </button>
       {!suivi && lignes.length === 0 && <p className="note">Pas d'alerte possible : aucun bus ne passe par cet arrêt.</p>}
     </div>
@@ -172,7 +177,7 @@ export function ListeSuivis({ suivis, onOuvrir, onArreter }) {
       {suivis.map((s) => (
         <li key={s.id} className="carte-arret">
           <div className="ligne-titre" onClick={() => onOuvrir(s.id)}>
-            <strong>🔔 {s.nom}</strong>
+            <strong>{s.nom}</strong>
           </div>
           <div className="ligne-infos">
             <span className="badges">{s.lignes.map((c) => <BadgeLigne key={c} code={c} />)}</span>

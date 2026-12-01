@@ -15,7 +15,7 @@ import java.util.List;
 public class ArretService {
 
     private static final int RAYON_MAX_M = 5000;
-    private static final int NB_MAX = 20;
+    private static final int NB_MAX = 30;
 
     private final ArretRepository repository;
 

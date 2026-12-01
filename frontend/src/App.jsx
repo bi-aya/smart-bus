@@ -31,6 +31,7 @@ export default function App() {
   const [seuil, setSeuil] = useState(500)
   const [onglet, setOnglet] = useState('arrets')
   const [recherche, setRecherche] = useState('')
+  const [desservis, setDesservis] = useState(true)
   const [cible, setCible] = useState(null)
   const [erreur, setErreur] = useState(null)
   const { bus, alertes, fermerAlerte, connecte } = useTempsReel(sessionId)
@@ -145,10 +146,20 @@ export default function App() {
     return { ...arretChoisi, distanceM: distanceM(position.lat, position.lon, arretChoisi.lat, arretChoisi.lon) }
   }, [arretChoisi, arrets, position])
 
+  // Arrêts affichés sur la carte : on peut masquer ceux qu'aucune ligne ne dessert.
+  const arretsCarte = useMemo(() => (desservis ? arrets.filter((a) => a.lignes.length > 0) : arrets), [arrets, desservis])
+
+  // Arrêts de la liste : mêmes arrêts, filtrés en plus par le nom saisi.
   const arretsFiltres = useMemo(() => {
     const q = recherche.trim().toLowerCase()
-    return q ? arrets.filter((a) => a.nom.toLowerCase().includes(q)) : arrets
-  }, [arrets, recherche])
+    return q ? arretsCarte.filter((a) => a.nom.toLowerCase().includes(q)) : arretsCarte
+  }, [arretsCarte, recherche])
+
+  // Ville la plus proche de la position (pour mettre son bouton en évidence)
+  const villeActive = useMemo(() => {
+    const proche = VILLES.map((v) => ({ v, d: distanceM(position.lat, position.lon, v.lat, v.lon) })).sort((x, y) => x.d - y.d)[0]
+    return proche && proche.d < 20000 ? proche.v.id : null
+  }, [position])
 
   const arretSuivi = arretCourant && suivis.includes(arretCourant.id)
 
@@ -183,28 +194,28 @@ export default function App() {
       <aside className="panneau">
         <header className="entete">
           <div className="logo">
-            <span>🚌 Smart Bus</span>
+            <span className="marque">Smart <strong>Bus</strong></span>
             <span className={`pastille ${connecte ? 'ok' : 'ko'}`} title={connecte ? 'Temps réel connecté' : 'Temps réel déconnecté'}>
-              {connecte ? 'en direct' : 'hors ligne'}
+              <i className="point" /> {connecte ? 'en direct' : 'hors ligne'}
             </span>
           </div>
           <div className="villes">
             {VILLES.map((v) => (
-              <button key={v.id} className="ville" onClick={() => choisirVille(v)}>
+              <button key={v.id} className={`ville ${villeActive === v.id ? 'actif' : ''}`} onClick={() => choisirVille(v)}>
                 {v.nom}
               </button>
             ))}
           </div>
         </header>
 
-        <nav className="onglets">
-          <button className={onglet === 'arrets' ? 'actif' : ''} onClick={() => setOnglet('arrets')}>
+        <nav className="onglets" role="tablist">
+          <button role="tab" className={`onglet ${onglet === 'arrets' ? 'actif' : ''}`} onClick={() => setOnglet('arrets')}>
             Arrêts
           </button>
-          <button className={onglet === 'bus' ? 'actif' : ''} onClick={() => setOnglet('bus')}>
+          <button role="tab" className={`onglet ${onglet === 'bus' ? 'actif' : ''}`} onClick={() => setOnglet('bus')}>
             Bus <span className="compteur">{bus.length}</span>
           </button>
-          <button className={onglet === 'suivis' ? 'actif' : ''} onClick={() => setOnglet('suivis')}>
+          <button role="tab" className={`onglet ${onglet === 'suivis' ? 'actif' : ''}`} onClick={() => setOnglet('suivis')}>
             Suivis <span className="compteur">{suivis.length}</span>
           </button>
         </nav>
@@ -221,6 +232,8 @@ export default function App() {
               onRecherche={setRecherche}
               rayon={rayon}
               onRayon={setRayon}
+              desservis={desservis}
+              onDesservis={setDesservis}
               suivis={suivis}
               onChoisir={choisirArret}
             />
@@ -249,7 +262,7 @@ export default function App() {
         <Carte
           position={position}
           rayon={rayon}
-          arrets={arrets}
+          arrets={arretsCarte}
           arretChoisi={arretCourant}
           bus={bus}
           lignes={lignes}
@@ -260,7 +273,7 @@ export default function App() {
           onChoisirBus={(b) => aller(b, 16)}
         />
         <div className="outils">
-          <button className="outil" onClick={localiser}>📍 Ma position</button>
+          <button className="outil" onClick={localiser}>Ma position</button>
         </div>
         <div className="astuce">Cliquez sur la carte pour placer votre position</div>
       </main>

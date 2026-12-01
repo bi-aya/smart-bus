@@ -19,9 +19,9 @@ function iconeArret(arret, choisi) {
 function iconeBus(bus) {
   return L.divIcon({
     className: 'pt-vide',
-    html: `<span class="pt-bus ${bus.fraicheur}" style="background:${couleurLigne(bus.ligne)}">🚌 ${nettoyer(bus.ligne)}</span>`,
-    iconSize: [62, 26],
-    iconAnchor: [31, 13],
+    html: `<span class="pt-bus ${bus.fraicheur}" style="background:${couleurLigne(bus.ligne)}">${nettoyer(bus.ligne)}</span>`,
+    iconSize: [46, 24],
+    iconAnchor: [23, 12],
   })
 }
 
