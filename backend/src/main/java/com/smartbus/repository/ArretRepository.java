@@ -21,7 +21,7 @@ public class ArretRepository {
     /**
      * Arrêts situés dans un rayon (en mètres) autour d'un point, triés par distance.
      * ST_DWithin utilise l'index GiST de arrets.position.
-     * Attention : ST_MakePoint attend (longitude, latitude), dans cet ordre.
+     
      */
     public List<Arret> trouverProches(double lat, double lon, double rayonM, int limite) {
         String sql = """

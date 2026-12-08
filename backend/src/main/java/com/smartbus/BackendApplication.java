@@ -6,7 +6,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 /** Point d'entrée de l'application. @EnableScheduling active le simulateur de bus (tâche répétée). */
 @SpringBootApplication
-@EnableScheduling
+@EnableScheduling /** autorise les méthodes annotées @Scheduled pour simulateur */
 public class BackendApplication {
 
     public static void main(String[] args) {

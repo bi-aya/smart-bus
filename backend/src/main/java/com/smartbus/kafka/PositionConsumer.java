@@ -8,10 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
-/**
- * CONSOMMATEUR Kafka : Spring appelle recevoir(...) à chaque nouveau message du topic bus.positions.
- * Le message est du JSON : on le transforme en objet PositionBus puis on le confie au service.
- */
+/**  CONSOMMATEUR Kafka  */
 @Component
 public class PositionConsumer {
 
@@ -28,6 +25,7 @@ public class PositionConsumer {
     @KafkaListener(topics = KafkaTopics.POSITIONS)
     public void recevoir(String message) {
         try {
+            // transforme le json en objet, puis l'envoie à PositionService
             PositionBus position = mapper.readValue(message, PositionBus.class);
             service.enregistrer(position);
         } catch (Exception e) {

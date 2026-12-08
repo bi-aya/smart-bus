@@ -9,7 +9,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 
-/** Positions des bus : dernière position (une ligne par bus) et historique. */
+/** Positions des bus : dernière position  et historique. */
 @Repository
 public class PositionRepository {
 
@@ -19,7 +19,7 @@ public class PositionRepository {
         this.jdbc = jdbc;
     }
 
-    /** Met à jour la dernière position du bus (upsert : insère ou remplace). */
+    /** Met à jour la dernière position du bus  */
     public void mettreAJourActuelle(PositionBus p) {
         String sql = """
                 INSERT INTO bus_position_actuelle (bus_id, position, vitesse, course_id, maj_le)
@@ -33,7 +33,7 @@ public class PositionRepository {
         jdbc.update(sql, p.busId(), p.lon(), p.lat(), p.vitesse(), p.courseId(), horodatage(p));
     }
 
-    /** Ajoute la position à l'historique (sert plus tard à calculer la direction du bus). */
+    /** Ajoute la position à l'historique */
     public void ajouterHistorique(PositionBus p) {
         String sql = """
                 INSERT INTO bus_position_historique (bus_id, position, horodatage)
@@ -42,7 +42,7 @@ public class PositionRepository {
         jdbc.update(sql, p.busId(), p.lon(), p.lat(), horodatage(p));
     }
 
-    /** Dernières positions de tous les bus, avec leur état de fraîcheur (récente si moins de 30 s). */
+    /** Dernières positions de tous les bus, avec leur état de fraîcheur . */
     public List<BusPosition> dernieresPositions() {
         String sql = """
                 SELECT b.id,

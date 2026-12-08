@@ -29,6 +29,7 @@ public class SuiviService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Le seuil doit être compris entre " + SEUIL_MIN_M + " et " + SEUIL_MAX_M + " mètres");
         }
+        /*arret existe? */
         if (arrets.trouverParId(arretId).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Arrêt introuvable");
         }

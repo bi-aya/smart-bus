@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.Map;
 
-/** Suivi d'un arrêt pour être prévenu quand un bus approche (fonctionnalité F4). */
+// Suivi d'un arrêt pour être prévenu quand un bus approche  
 @RestController
 @RequestMapping("/api/follows")
 public class FollowController {
@@ -24,7 +24,7 @@ public class FollowController {
         this.service = service;
     }
 
-    /** POST /api/follows  corps : {"sessionId":"...","stopId":3,"thresholdM":500} */
+    // POST /api/follows  corps : {"sessionId":"...","stopId":3,"thresholdM":500} 
     @PostMapping
     public Map<String, Object> suivre(@RequestBody SuiviRequete requete) {
         int id = service.suivre(requete.sessionId(), requete.stopId(), requete.thresholdM());

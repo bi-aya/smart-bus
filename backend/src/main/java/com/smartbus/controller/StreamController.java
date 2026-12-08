@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-/** Connexion temps réel : GET /api/stream?sessionId=... (le navigateur utilise EventSource). */
+/** Connexion temps réel : GET /api/stream?sessionId=...  */
 @RestController
 @RequestMapping("/api")
 public class StreamController {
