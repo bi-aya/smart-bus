@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
-/** Vérifie que le backend démarre ET qu'il joint PostGIS. Test : http://localhost:8080/api/health */
+/** Vérifie que le backend démarre ET qu'il joint PostGIS */
 @RestController
 @RequestMapping("/api")
 public class HealthController {

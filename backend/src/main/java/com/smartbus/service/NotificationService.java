@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import java.time.Instant;
 
 /**
- * Fonctionnalité F4 : décide s'il faut prévenir un utilisateur.
  * Conditions : (1) le bus est à moins du seuil de l'arrêt suivi, (2) il se rapproche,
  * (3) aucune notification n'a déjà été envoyée pour CE passage (courseId).
  */

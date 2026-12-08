@@ -15,7 +15,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * Chaque navigateur ouvre une connexion GET /api/stream?sessionId=... et reçoit :
  *  - "bus"   : la nouvelle position d'un bus (pour tout le monde)
  *  - "alert" : une notification (seulement pour la session concernée)
- * SSE = le serveur pousse, le navigateur écoute (EventSource). Plus simple qu'un WebSocket pour ce besoin.
  */
 @Component
 public class SseHub {

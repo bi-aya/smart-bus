@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Endpoints REST liés aux arrêts (fonctionnalité F1). */
+/** Endpoints REST liés aux arrêts . */
 @RestController
 @RequestMapping("/api/stops")
 public class ArretController {
@@ -22,7 +22,7 @@ public class ArretController {
         this.service = service;
     }
 
-    /** Exemple : GET /api/stops/nearby?lat=33.5953&lon=-7.6186&radius=2000 */
+
     @GetMapping("/nearby")
     public List<Arret> proches(@RequestParam double lat,
                                @RequestParam double lon,
@@ -30,7 +30,7 @@ public class ArretController {
         return service.arretsProches(lat, lon, radius);
     }
 
-    /** Exemple : GET /api/stops/3 */
+    
     @GetMapping("/{id}")
     public ArretDetail detail(@PathVariable int id) {
         return service.detail(id);

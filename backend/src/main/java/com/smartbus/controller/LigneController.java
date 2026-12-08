@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Lignes et leur tracé, pour les dessiner sur la carte. Exemple : GET /api/lines */
+/** Lignes et leur tracé, pour les dessiner sur la carte*/
 @RestController
 @RequestMapping("/api/lines")
 public class LigneController {

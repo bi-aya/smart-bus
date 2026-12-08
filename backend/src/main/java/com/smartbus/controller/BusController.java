@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Dernières positions des bus (fonctionnalité F3). Exemple : GET /api/buses */
+// Dernières positions des bus 
 @RestController
 @RequestMapping("/api/buses")
 public class BusController {

@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Lecture des lignes et des bus (utilisée par le simulateur). */
+/** Lecture des lignes et des bus  */
 @Repository
 public class LigneRepository {
 
@@ -44,7 +44,7 @@ public class LigneRepository {
                 rs.getString("ligne_code")));
     }
 
-    /** Toutes les lignes avec leur tracé (pour les dessiner sur la carte). */
+    /** Toutes les lignes avec leur tracé  */
     public List<LigneInfo> listerLignes() {
         List<String[]> bases = jdbc.query("SELECT code, nom FROM lignes ORDER BY code",
                 (rs, i) -> new String[]{rs.getString("code"), rs.getString("nom")});

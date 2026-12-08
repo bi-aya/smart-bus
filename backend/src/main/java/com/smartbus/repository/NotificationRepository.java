@@ -15,10 +15,7 @@ public class NotificationRepository {
         this.jdbc = jdbc;
     }
 
-    /**
-     * Retourne true si la notification est NOUVELLE pour ce passage (donc à envoyer),
-     * false si elle a déjà été envoyée (ON CONFLICT DO NOTHING ne renvoie alors aucune ligne).
-     */
+    
     public boolean enregistrer(int suiviId, int busId, String courseId) {
         List<Long> ids = jdbc.query("""
                 INSERT INTO notifications (suivi_id, bus_id, course_id)
